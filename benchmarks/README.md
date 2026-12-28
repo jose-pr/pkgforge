@@ -52,14 +52,18 @@ Top level:
 
 ```
 name, pkgforge_version, python, platform, processor, timestamp,
-db_size, scan_tree_size, iterations, metrics
+db_size, scan_tree_size, install_tree_size, package_tree_size,
+package_file_bytes, iterations, metrics
 ```
 
-`iterations`: `load_inner, render_inner, scan_inner, scan_cmd_inner, repeat` --
-the sample counts `run.py` used (see `sample()` in `run.py`). The `install.*`
-and `package.*` counts (`INSTALL_TREE_INNER`, `PACKAGE_INNER`) and tree sizes
-(`INSTALL_TREE_SIZE`, `PACKAGE_TREE_SIZE`, `PACKAGE_FILE_BYTES`) are constants in
-`run.py`, not recorded in the result.
+`db_size` is the entries in the in-memory DB; `scan_tree_size`,
+`install_tree_size` and `package_tree_size` are the files in the `scan.*`,
+`install.*` and `package.*` trees; `package_file_bytes` is the bytes in each
+`package.*` file.
+
+`iterations`: `load_inner, render_inner, scan_inner, scan_cmd_inner,
+install_tree_inner, package_inner, repeat` -- the sample counts `run.py` used
+(see `sample()` in `run.py`).
 
 `metrics.<id>`: `{median_ms, min_ms, max_ms}` -- ms per call, over `repeat`
 samples.
@@ -80,6 +84,10 @@ samples.
 - **Results older than a metric lack it.** The 0.1.2 baselines predate the
   `install.*` and `package.*` metrics, and their `scan.cmd_sqlite` committed
   once per row.
+- **Older results lack some counts.** A result without `install_tree_size`,
+  `package_tree_size`, `package_file_bytes`, `iterations.install_tree_inner` or
+  `iterations.package_inner` does not say what it used for them; check `run.py`
+  at the commit it was taken from before comparing `install.*` or `package.*`.
 
 ## Naming
 

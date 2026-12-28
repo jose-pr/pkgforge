@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `benchmarks/run.py` results record the counts behind `install.*` and
+  `package.*`: `install_tree_size`, `package_tree_size`, `package_file_bytes`,
+  `iterations.install_tree_inner` and `iterations.package_inner`. Every other
+  field is unchanged, so earlier results still compare.
+
 ## [0.3.0] - 2026-10-22
 
 ### Upgrading from 0.2.0

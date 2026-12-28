@@ -57,6 +57,8 @@ _EXPECTED_ITERATIONS = {
     "render_inner",
     "scan_inner",
     "scan_cmd_inner",
+    "install_tree_inner",
+    "package_inner",
     "repeat",
 }
 
@@ -69,6 +71,9 @@ _EXPECTED_RESULT_KEYS = {
     "timestamp",
     "db_size",
     "scan_tree_size",
+    "install_tree_size",
+    "package_tree_size",
+    "package_file_bytes",
     "iterations",
     "metrics",
 }
@@ -109,6 +114,36 @@ def test_build_result_schema(run_module):
     assert set(result["iterations"]) == _EXPECTED_ITERATIONS
     assert result["name"] == "t"
     assert result["metrics"] == {}
+
+
+def test_build_result_records_each_count(run_module, monkeypatch):
+    """Each recorded count comes from its own constant."""
+    fields = {
+        "DB_SIZE": "db_size",
+        "SCAN_TREE_SIZE": "scan_tree_size",
+        "INSTALL_TREE_SIZE": "install_tree_size",
+        "PACKAGE_TREE_SIZE": "package_tree_size",
+        "PACKAGE_FILE_BYTES": "package_file_bytes",
+    }
+    iterations = {
+        "LOAD_INNER": "load_inner",
+        "RENDER_INNER": "render_inner",
+        "SCAN_INNER": "scan_inner",
+        "SCAN_CMD_INNER": "scan_cmd_inner",
+        "INSTALL_TREE_INNER": "install_tree_inner",
+        "PACKAGE_INNER": "package_inner",
+        "REPEAT": "repeat",
+    }
+    # A different value for each, so a field read from the wrong one shows.
+    for value, constant in enumerate([*fields, *iterations], start=101):
+        monkeypatch.setattr(run_module, constant, value)
+
+    result = run_module.build_result("t", {})
+
+    for constant, key in fields.items():
+        assert result[key] == getattr(run_module, constant), key
+    for constant, key in iterations.items():
+        assert result["iterations"][key] == getattr(run_module, constant), key
 
 
 def test_scan_guard_rejects_short_db(run_module, tmp_path):
